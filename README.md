@@ -1,98 +1,54 @@
-<p align="center">
-  <a href="http://nestjs.com/" target="blank"><img src="https://nestjs.com/img/logo-small.svg" width="120" alt="Nest Logo" /></a>
-</p>
+# Property Rental Management System
 
-[circleci-image]: https://img.shields.io/circleci/build/github/nestjs/nest/master?token=abc123def456
-[circleci-url]: https://circleci.com/gh/nestjs/nest
+## Explanation of the Architecture
+This backend application is a REST API built with **NestJS** and **TypeScript**. 
+* **Database Layer:** Uses PostgreSQL and the Prisma ORM for strictly typed queries.
+* **Data Structure:** Normalized into 5 relational tables (Users, Properties, Units, Agreements, Payments). A Property has many Units, and Units hold the Agreements.
+* **Validation:** Uses `class-validator` globally to ensure all incoming data matches defined Data Transfer Objects (DTOs).
 
-  <p align="center">A progressive <a href="http://nodejs.org" target="_blank">Node.js</a> framework for building efficient and scalable server-side applications.</p>
-    <p align="center">
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/v/@nestjs/core.svg" alt="NPM Version" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/l/@nestjs/core.svg" alt="Package License" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/dm/@nestjs/common.svg" alt="NPM Downloads" /></a>
-<a href="https://circleci.com/gh/nestjs/nest" target="_blank"><img src="https://img.shields.io/circleci/build/github/nestjs/nest/master" alt="CircleCI" /></a>
-<a href="https://discord.gg/G7Qnnhy" target="_blank"><img src="https://img.shields.io/badge/discord-online-brightgreen.svg" alt="Discord"/></a>
-<a href="https://opencollective.com/nest#backer" target="_blank"><img src="https://opencollective.com/nest/backers/badge.svg" alt="Backers on Open Collective" /></a>
-<a href="https://opencollective.com/nest#sponsor" target="_blank"><img src="https://opencollective.com/nest/sponsors/badge.svg" alt="Sponsors on Open Collective" /></a>
-  <a href="https://paypal.me/kamilmysliwiec" target="_blank"><img src="https://img.shields.io/badge/Donate-PayPal-ff3f59.svg" alt="Donate us"/></a>
-    <a href="https://opencollective.com/nest#sponsor"  target="_blank"><img src="https://img.shields.io/badge/Support%20us-Open%20Collective-41B883.svg" alt="Support us"></a>
-  <a href="https://twitter.com/nestframework" target="_blank"><img src="https://img.shields.io/twitter/follow/nestframework.svg?style=social&label=Follow" alt="Follow us on Twitter"></a>
-</p>
-  <!--[![Backers on Open Collective](https://opencollective.com/nest/backers/badge.svg)](https://opencollective.com/nest#backer)
-  [![Sponsors on Open Collective](https://opencollective.com/nest/sponsors/badge.svg)](https://opencollective.com/nest#sponsor)-->
-
-## Description
-
-[Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.
-
-## Project setup
-
+## Database Setup Instructions
+1. Ensure PostgreSQL is installed and running locally.
+2. Create a database named `rental_db`.
+3. Create a `.env` file in the root folder and add your connection string:
+   ```env
+   DATABASE_URL="postgresql://YOUR_USERNAME@localhost:5432/rental_db?schema=public"
+   ```
+4. Push the schema to create the tables.
 ```bash
-$ npm install
+npx prisma generate
+npx prisma db push
+```
+## Instructions to Run The Application
+1. Install project dependencies.
+```bash
+npm install
+```
+2. Start the development server.
+```bash
+npm run start:dev
 ```
 
-## Compile and run the project
+## Available API Endpoints
+The API is documented using Swagger UI. When the server is running, visit http://localhost:3000/api to view the interactive documentation and test endpoints directly.
 
-```bash
-# development
-$ npm run start
+- Properties: GET /properties, POST /properties, PATCH /properties/:id, DELETE /properties/:id
+- Units: GET /units, POST /units, PATCH /units/:id, DELETE /units/:id
+- Users: GET /users, POST /users, PATCH /users/:id, DELETE /users/:id
+- Agreements: GET /agreements, POST /agreements, PATCH /agreements/:id
+- Payments: GET /payments, POST /payments, PATCH /payments/:id
 
-# watch mode
-$ npm run start:dev
+## Known Limitations
+- Authentication: Does not have a full JWT login system. Role-based access (Admin vs. Tenant) is currently simulated through a database enum.
+- Test Suite: The auto-generated .spec.ts files currently fail when running npm run test because they lack the manual Prisma dependency injection mocks, which were omitted to prioritize core API functionality within the time limit.
 
-# production mode
-$ npm run start:prod
-```
+## Improvements With More Time
+- Integrate a JWT authentication system to enhance security.
+- Configure the Prisma mock database to write comprehensive unit tests using Jest.
+- Add the relevant components to handle tenant feedback and concerns.
 
-## Run tests
 
-```bash
-# unit tests
-$ npm run test
-
-# e2e tests
-$ npm run test:e2e
-
-# test coverage
-$ npm run test:cov
-```
-
-## Deployment
-
-When you're ready to deploy your NestJS application to production, there are some key steps you can take to ensure it runs as efficiently as possible. Check out the [deployment documentation](https://docs.nestjs.com/deployment) for more information.
-
-If you are looking for a cloud-based platform to deploy your NestJS application, check out [Mau](https://mau.nestjs.com), our official platform for deploying NestJS applications on AWS. Mau makes deployment straightforward and fast, requiring just a few simple steps:
-
-```bash
-$ npm install -g @nestjs/mau
-$ mau deploy
-```
-
-With Mau, you can deploy your application in just a few clicks, allowing you to focus on building features rather than managing infrastructure.
-
-## Resources
-
-Check out a few resources that may come in handy when working with NestJS:
-
-- Visit the [NestJS Documentation](https://docs.nestjs.com) to learn more about the framework.
-- For questions and support, please visit our [Discord channel](https://discord.gg/G7Qnnhy).
-- To dive deeper and get more hands-on experience, check out our official video [courses](https://courses.nestjs.com/).
-- Deploy your application to AWS with the help of [NestJS Mau](https://mau.nestjs.com) in just a few clicks.
-- Visualize your application graph and interact with the NestJS application in real-time using [NestJS Devtools](https://devtools.nestjs.com).
-- Need help with your project (part-time to full-time)? Check out our official [enterprise support](https://enterprise.nestjs.com).
-- To stay in the loop and get updates, follow us on [X](https://x.com/nestframework) and [LinkedIn](https://linkedin.com/company/nestjs).
-- Looking for a job, or have a job to offer? Check out our official [Jobs board](https://jobs.nestjs.com).
-
-## Support
-
-Nest is an MIT-licensed open source project. It can grow thanks to the sponsors and support by the amazing backers. If you'd like to join them, please [read more here](https://docs.nestjs.com/support).
-
-## Stay in touch
-
-- Author - [Kamil Myśliwiec](https://twitter.com/kammysliwiec)
-- Website - [https://nestjs.com](https://nestjs.com/)
-- Twitter - [@nestframework](https://twitter.com/nestframework)
-
-## License
-
-Nest is [MIT licensed](https://github.com/nestjs/nest/blob/master/LICENSE).
+## AI Usage
+- AI Tool Used: Gemini
+- Assisted in this backend application by helping me learn the framework used and a few minor bugs encountered. 
+- AI Suggested building a JWT auth system, however I rejected to focus on the CRUD functionality within the time limit. I also omitted the delete endpoint for the Agreements and Payments APIs to audit these key records. 
+- Review and Verification: All code was manually tested via Swagger UI endpoints, validated against server terminal logs, and confirmed by querying the local PostgreSQL database (via Prisma Studio) to ensure correct data insertion and type safety.

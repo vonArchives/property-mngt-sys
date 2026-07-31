@@ -1,0 +1,70 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  ADMIN
+  TENANT
+}
+
+enum PaymentStatus {
+  PENDING
+  COMPLETED
+  FAILED
+}
+
+model User {
+  id        String   @id @default(uuid())
+  email     String   @unique
+  name      String
+  role      Role     @default(TENANT)
+  agreements Agreement[]
+  payments   Payment[]
+  createdAt DateTime @default(now())
+}
+
+model Property {
+  id          String   @id @default(uuid())
+  name        String
+  address     String
+  description String?
+  units       Unit[]
+  createdAt   DateTime @default(now())
+}
+
+model Unit {
+  id          String   @id @default(uuid())
+  propertyId  String
+  unitNumber  String
+  price       Float
+  isOccupied  Boolean  @default(false)
+  property    Property @relation(fields: [propertyId], references: [id])
+  agreements  Agreement[]
+}
+
+model Agreement {
+  id        String   @id @default(uuid())
+  unitId    String
+  tenantId  String
+  startDate DateTime
+  endDate   DateTime
+  isActive  Boolean  @default(true)
+  unit      Unit     @relation(fields: [unitId], references: [id])
+  tenant    User     @relation(fields: [tenantId], references: [id])
+  payments  Payment[]
+}
+
+model Payment {
+  id          String        @id @default(uuid())
+  agreementId String
+  tenantId    String
+  amount      Float
+  status      PaymentStatus @default(PENDING)
+  paymentDate DateTime?
+  agreement   Agreement     @relation(fields: [agreementId], references: [id])
+  tenant      User          @relation(fields: [tenantId], references: [id])
+}
